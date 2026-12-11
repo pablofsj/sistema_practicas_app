@@ -5,6 +5,7 @@ import com.colegio.practicas.model.CambioAuditoria;
 import com.colegio.practicas.model.EventoAuditoria;
 import com.colegio.practicas.model.Persona;
 import com.colegio.practicas.repository.EventoAuditoriaRepository;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.index.Index;
+import org.springframework.data.mongodb.core.index.IndexOperations;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -25,6 +30,7 @@ import java.util.List;
 /**
  * Bitácora de auditoría en MongoDB. Los eventos se escriben después del commit
  * de la transacción relacional, para no dejar rastros de operaciones fallidas.
+ * Si MongoDB no está disponible, la aplicación sigue funcionando.
  */
 @Service
 public class AuditoriaService {
@@ -33,12 +39,33 @@ public class AuditoriaService {
     private static final String SISTEMA = "sistema";
 
     private final EventoAuditoriaRepository repositorio;
+    private final MongoTemplate mongoTemplate;
     private final boolean habilitada;
 
     public AuditoriaService(EventoAuditoriaRepository repositorio,
+                            MongoTemplate mongoTemplate,
                             @Value("${app.auditoria.mongodb.habilitada:true}") boolean habilitada) {
         this.repositorio = repositorio;
+        this.mongoTemplate = mongoTemplate;
         this.habilitada = habilitada;
+    }
+
+    /** Crea el índice sin impedir el arranque si MongoDB no está disponible. */
+    @PostConstruct
+    void prepararIndices() {
+        if (!habilitada) {
+            return;
+        }
+        try {
+            IndexOperations operaciones = mongoTemplate.indexOps(EventoAuditoria.class);
+            operaciones.ensureIndex(new Index()
+                    .on("entidad", Sort.Direction.ASC)
+                    .on("entidadId", Sort.Direction.ASC)
+                    .on("fecha", Sort.Direction.DESC)
+                    .named("idx_evento_entidad"));
+        } catch (RuntimeException ex) {
+            log.warn("No se pudo preparar el índice de auditoría en MongoDB: {}", ex.getMessage());
+        }
     }
 
     public void registrar(AccionAuditoria accion, String entidad, Object entidadId,

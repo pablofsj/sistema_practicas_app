@@ -188,7 +188,7 @@ Parámetros de rendimiento y seguridad aplicados:
 
 ```properties
 spring.data.mongodb.uri=${MONGO_URI:mongodb://practicas:practicas@localhost:27017/practicas?authSource=admin&maxPoolSize=20&minPoolSize=2&serverSelectionTimeoutMS=3000&connectTimeoutMS=3000&socketTimeoutMS=5000}
-spring.data.mongodb.auto-index-creation=true
+spring.data.mongodb.auto-index-creation=false
 app.auditoria.mongodb.habilitada=${AUDITORIA_MONGO:true}
 ```
 
@@ -197,7 +197,8 @@ Parámetros aplicados:
 - Autenticación con usuario dedicado y `authSource=admin`.
 - Pool acotado (`maxPoolSize`, `minPoolSize`) y tiempos de espera para no bloquear la aplicación si
   MongoDB no responde.
-- Índice compuesto `entidad + entidadId + fecha` para consultas de la bitácora.
+- Índice compuesto `entidad + entidadId + fecha` creado al iniciar si MongoDB está disponible; si no,
+  la aplicación arranca igual y la bitácora queda vacía.
 - La escritura de auditoría ocurre **después del commit** de la transacción relacional y captura
   fallos sin afectar la operación principal. Si `AUDITORIA_MONGO=false`, la app sigue funcionando sin
   bitácora.
