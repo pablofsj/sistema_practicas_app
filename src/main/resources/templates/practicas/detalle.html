@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalle de práctica')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('practicas')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('practicas')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <a class="eyebrow" th:href="@{/practicas}">
+                <svg class="icon icon--sm" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"></use></svg>
+                Volver a prácticas
+            </a>
+            <h1 th:text="'Práctica en ' + ${practica.empresa.nombre}">Práctica en TechNova</h1>
+            <p class="page-sub">
+                <span th:text="${practica.estudiante.nombreCompleto}">Martina Rojas</span>
+                <span class="muted"> · </span>
+                <span th:text="${@fmt.fecha(practica.fechaInicio)} + ' — ' + ${@fmt.fecha(practica.fechaTermino)}">
+                    05 may 2026 — 05 jul 2026</span>
+            </p>
+        </div>
+        <div class="page-actions" th:if="${puedeEditar}">
+            <a class="btn btn--ghost" th:href="@{/practicas/{id}/editar(id=${practica.id})}">
+                <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                Editar
+            </a>
+            <form th:action="@{/practicas/{id}/eliminar(id=${practica.id})}" method="post"
+                  data-confirm="¿Eliminar esta práctica? La acción quedará registrada en la auditoría.">
+                <button type="submit" class="btn btn--danger">
+                    <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                    Eliminar
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="detail-grid">
+        <div style="display:flex;flex-direction:column;gap:18px">
+            <article class="card">
+                <div class="flex-between" style="margin-bottom:20px">
+                    <div class="cell-main">
+                        <div class="avatar avatar--lg" th:text="${@fmt.iniciales(practica.empresa.nombre)}">TN</div>
+                        <div class="cell-title">
+                            <strong style="font-size:18px" th:text="${practica.empresa.nombre}">TechNova SpA</strong>
+                            <span th:text="${practica.empresa.rubro} + ' · ' + ${practica.empresa.ciudad}">
+                                Tecnología · Santiago</span>
+                        </div>
+                    </div>
+                    <span class="pill" th:classappend="'pill--' + ${practica.estado.claseCss}"
+                          th:text="${practica.estado.etiqueta}">En curso</span>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-estudiantes"></use></svg></span>
+                        <div>
+                            <small>Estudiante</small>
+                            <strong th:text="${practica.estudiante.nombreCompleto}">Martina Rojas Díaz</strong>
+                            <span th:text="${practica.estudiante.carrera} + ' · ' + ${practica.estudiante.email}">
+                                Técnico en Informática · estudiante@colegio.cl</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+                        <div>
+                            <small>Profesor supervisor</small>
+                            <strong th:text="${practica.profesorSupervisor.nombreCompleto}">Ana Soto Vergara</strong>
+                            <span th:text="${practica.profesorSupervisor.departamento} + ' · ' + ${practica.profesorSupervisor.email}">
+                                Informática · ana.soto@colegio.cl</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg></span>
+                        <div>
+                            <small>Jefe directo</small>
+                            <strong th:text="${practica.jefeDirecto.nombre}">Valentina Paredes</strong>
+                            <span th:text="${practica.jefeDirecto.cargo}">Líder de Desarrollo</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                        <div>
+                            <small>Período</small>
+                            <strong th:text="${@fmt.fecha(practica.fechaInicio)} + ' — ' + ${@fmt.fecha(practica.fechaTermino)}">
+                                05 may 2026 — 05 jul 2026</strong>
+                            <span th:text="${practica.horasTotales} + ' horas totales'">240 horas totales</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:22px">
+                    <h2 class="card-title" style="margin-bottom:10px">
+                        <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                        Actividades de la práctica
+                    </h2>
+                    <div class="text-block" th:text="${practica.descripcionActividades}">
+                        Descripción de actividades.
+                    </div>
+                </div>
+
+                <div style="margin-top:20px" th:if="${practica.observaciones != null and !practica.observaciones.isBlank()}">
+                    <h2 class="card-title" style="margin-bottom:10px">
+                        <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                        Observaciones
+                    </h2>
+                    <div class="text-block" th:text="${practica.observaciones}">Observaciones de seguimiento.</div>
+                </div>
+            </article>
+
+            <article class="card" th:if="${esProfesor}">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                        Bitácora detallada · MongoDB
+                    </h2>
+                    <span class="muted" th:text="${eventos.size()} + ' eventos'">3 eventos</span>
+                </div>
+
+                <div th:if="${!eventos.isEmpty()}">
+                    <div class="audit-event" th:each="evento : ${eventos}">
+                        <div class="audit-head">
+                            <span class="tag" th:classappend="'tag--' + ${evento.accion.claseCss}"
+                                  th:text="${evento.accion.etiqueta}">Actualización</span>
+                            <span class="audit-user" th:text="${evento.usuario}">profesor@colegio.cl</span>
+                            <span class="muted" th:text="${evento.rol}">Profesor</span>
+                            <time th:text="${@fmt.fechaHora(evento.fecha)}">05 may 2026 · 14:30</time>
+                        </div>
+                        <p class="audit-summary" th:text="${evento.resumen}">Actualizó la práctica.</p>
+                        <dl class="changes" th:if="${!evento.cambios.isEmpty()}">
+                            <div class="change-row" th:each="cambio : ${evento.cambios}">
+                                <dt th:text="${cambio.campo}">Estado</dt>
+                                <dd>
+                                    <span class="from" th:text="${cambio.antes}">Registrada</span>
+                                    <span class="arrow">→</span>
+                                    <span class="to" th:text="${cambio.despues}">En curso</span>
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+                <div class="empty" th:if="${eventos.isEmpty()}">
+                    <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg></div>
+                    <strong>Sin eventos en la bitácora</strong>
+                    <p>Verifica que MongoDB esté disponible o que la bitácora esté habilitada.</p>
+                </div>
+            </article>
+
+            <article class="card" th:if="${esProfesor}">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                        Historial relacional · Envers
+                    </h2>
+                    <span class="muted" th:text="${revisiones.size()} + ' revisiones'">4 revisiones</span>
+                </div>
+
+                <div class="timeline" th:if="${!revisiones.isEmpty()}">
+                    <div class="timeline-item" th:each="rev, estado : ${revisiones}">
+                        <div class="timeline-date" th:text="${@fmt.fechaHora(rev.fecha)}">05 may 2026 · 14:30</div>
+                        <div class="timeline-title"
+                             th:text="${estado.last} ? 'Creación del registro' : (${rev.existia()} ? 'Actualización' : 'Eliminación')">
+                            Actualización
+                        </div>
+                        <div class="timeline-sub">
+                            <span th:text="'Revisión #' + ${rev.numero}">Revisión #1</span>
+                            <span> · </span>
+                            <span th:text="${rev.usuario}">profesor@colegio.cl</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty" th:if="${revisiones.isEmpty()}">
+                    <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg></div>
+                    <strong>Sin revisiones</strong>
+                    <p>El historial de Envers se genera con la primera modificación del registro.</p>
+                </div>
+            </article>
+        </div>
+
+        <aside style="display:flex;flex-direction:column;gap:18px">
+            <article class="card">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+                        Avance del período
+                    </h2>
+                </div>
+                <div class="progress">
+                    <span th:style="'width:' + ${practica.progreso} + '%'"></span>
+                </div>
+                <div class="progress-meta">
+                    <span th:text="${practica.progreso} + '% del período'">45% del período</span>
+                    <span th:text="${practica.diasRestantes} + ' días restantes'">45 días restantes</span>
+                </div>
+                <div class="info-grid mt-20" style="grid-template-columns:1fr">
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+                        <div>
+                            <small>Inicio</small>
+                            <strong th:text="${@fmt.fecha(practica.fechaInicio)}">05 may 2026</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+                        <div>
+                            <small>Término</small>
+                            <strong th:text="${@fmt.fecha(practica.fechaTermino)}">05 jul 2026</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                        <div>
+                            <small>Carga horaria</small>
+                            <strong th:text="${practica.horasTotales} + ' horas'">240 horas</strong>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                        Contactos
+                    </h2>
+                </div>
+                <div class="summary-list">
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+                        <div>
+                            <strong th:text="${practica.empresa.nombre}">TechNova SpA</strong>
+                            <span th:text="${practica.empresa.direccion}">Av. Providencia 1234</span>
+                            <span th:text="${practica.empresa.telefono} + ' · ' + ${practica.empresa.email}">
+                                +56 2 2345 6789 · contacto@technova.cl</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                        <div>
+                            <strong th:text="${practica.jefeDirecto.nombre}">Valentina Paredes</strong>
+                            <span th:text="${practica.jefeDirecto.cargo}">Líder de Desarrollo</span>
+                            <span th:text="${practica.jefeDirecto.email} + ' · ' + ${practica.jefeDirecto.telefono}">
+                                v.paredes@technova.cl · +56 9 7111 1111</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-estudiantes"></use></svg>
+                        <div>
+                            <strong th:text="${practica.profesorSupervisor.nombreCompleto}">Ana Soto Vergara</strong>
+                            <span th:text="${practica.profesorSupervisor.email}">ana.soto@colegio.cl</span>
+                            <span th:text="${practica.profesorSupervisor.especialidad}">Desarrollo de software</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card card--soft">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                        Metadatos
+                    </h2>
+                </div>
+                <div class="summary-list">
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <div>
+                            <strong>Creado por</strong>
+                            <span th:text="${practica.creadoPor} + ' · ' + ${@fmt.fechaHora(practica.creadoEn)}">
+                                sistema · 01 ene 2026
+                            </span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                        <div>
+                            <strong>Última actualización</strong>
+                            <span th:text="${practica.actualizadoPor} + ' · ' + ${@fmt.fechaHora(practica.actualizadoEn)}">
+                                profesor · 01 ene 2026
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </aside>
+    </div>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

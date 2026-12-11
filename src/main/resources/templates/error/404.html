@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No encontrado')}"></head>
+<body class="error-body">
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+
+<main class="error-card">
+    <span class="error-code">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+        404 · No encontrado
+    </span>
+    <h1>No encontramos lo que buscabas</h1>
+    <p th:text="${mensaje != null} ? ${mensaje} : 'El registro pudo haber sido eliminado o la dirección no es correcta.'">
+        El registro pudo haber sido eliminado.</p>
+    <a class="btn btn--primary" th:href="@{/practicas}">
+        <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+        Ir a las prácticas
+    </a>
+</main>
+
+</body>
+</html>

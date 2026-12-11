@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('panel')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('panel')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow" th:text="${esProfesor} ? 'Supervisión académica' : 'Mi práctica profesional'">
+                Panel</span>
+            <h1 th:text="'Hola, ' + ${#strings.substringBefore(usuarioActual.nombreCompleto, ' ')}">
+                Hola, Martina</h1>
+            <p class="page-sub" th:text="${esProfesor}
+                    ? 'Revisa el estado de las prácticas, los próximos términos y la actividad del sistema.'
+                    : 'Este es el resumen de tu práctica: avance, horas y datos de contacto.'">
+                Resumen general</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--ghost" th:href="@{/practicas}">
+                <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                <span th:text="${esProfesor} ? 'Ver prácticas' : 'Mis prácticas'">Ver prácticas</span>
+            </a>
+            <a class="btn btn--primary" th:href="@{/practicas/nueva}">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Nueva práctica
+            </a>
+        </div>
+    </header>
+
+    <section class="bento">
+        <article class="hero">
+            <div>
+                <span class="eyebrow">Panel de control</span>
+                <h2 th:text="${esProfesor}
+                        ? 'Cada práctica de tus estudiantes, en su lugar.'
+                        : 'Tu práctica profesional, ordenada y al día.'">
+                    Cada práctica, en su lugar.</h2>
+                <p th:text="${esProfesor}
+                        ? 'Centraliza empresas, supervisores y fechas. La bitácora registra cada cambio para que la coordinación sea simple y trazable.'
+                        : 'Consulta el avance de tu práctica, actualiza tus datos y mantén informado a tu profesor supervisor.'">
+                    Resumen del sistema.</p>
+            </div>
+            <div>
+                <div class="hero-actions">
+                    <a class="btn btn--light" th:href="@{/practicas/nueva}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                        Registrar práctica
+                    </a>
+                    <a class="btn btn--ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"
+                       th:href="@{/practicas}">
+                        Ver registros
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                    </a>
+                </div>
+                <div class="hero-meta">
+                    <div>
+                        <strong th:text="${resumen.total()}">8</strong>
+                        <span>prácticas registradas</span>
+                    </div>
+                    <div>
+                        <strong th:text="${resumen.enCurso()}">3</strong>
+                        <span>en curso</span>
+                    </div>
+                    <div>
+                        <strong th:text="${resumen.horas()}">2.160</strong>
+                        <span>horas acumuladas</span>
+                    </div>
+                    <div th:if="${esProfesor}">
+                        <strong th:text="${resumen.estudiantes()}">4</strong>
+                        <span>estudiantes activos</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="card span-4">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+                    Distribución por estado
+                </h2>
+            </div>
+
+            <div th:if="${resumen.total() > 0}">
+                <div class="stack-bar" aria-hidden="true">
+                    <span class="seg--en-curso" th:style="'width:' + ${resumen.porcentajeEnCurso()} + '%'"></span>
+                    <span class="seg--finalizada" th:style="'width:' + ${resumen.porcentajeFinalizadas()} + '%'"></span>
+                    <span class="seg--registrada" th:style="'width:' + ${resumen.porcentajeRegistradas()} + '%'"></span>
+                    <span class="seg--cancelada" th:style="'width:' + ${resumen.porcentajeCanceladas()} + '%'"></span>
+                </div>
+                <div class="legend">
+                    <div class="legend-row">
+                        <span class="legend-dot legend-dot--en-curso"></span>
+                        En curso
+                        <strong th:text="${resumen.enCurso()}">3</strong>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot legend-dot--finalizada"></span>
+                        Finalizadas
+                        <strong th:text="${resumen.finalizadas()}">3</strong>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot legend-dot--registrada"></span>
+                        Registradas
+                        <strong th:text="${resumen.registradas()}">1</strong>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot legend-dot--cancelada"></span>
+                        Canceladas
+                        <strong th:text="${resumen.canceladas()}">1</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="empty" th:if="${resumen.total() == 0}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></div>
+                <strong>Aún no hay prácticas</strong>
+                <p>Cuando registres la primera práctica, aquí verás la distribución por estado.</p>
+            </div>
+        </article>
+
+        <article class="stat stat--blue span-3">
+            <div class="stat-top">
+                <span class="stat-label">Total prácticas</span>
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg></span>
+            </div>
+            <div class="stat-value"><span th:text="${resumen.total()}">8</span><small>registros</small></div>
+        </article>
+
+        <article class="stat stat--teal span-3">
+            <div class="stat-top">
+                <span class="stat-label">En curso</span>
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+            </div>
+            <div class="stat-value"><span th:text="${resumen.enCurso()}">3</span><small>activas</small></div>
+        </article>
+
+        <article class="stat stat--violet span-3">
+            <div class="stat-top">
+                <span class="stat-label">Finalizadas</span>
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            </div>
+            <div class="stat-value"><span th:text="${resumen.finalizadas()}">3</span><small>cerradas</small></div>
+        </article>
+
+        <article class="stat stat--amber span-3">
+            <div class="stat-top">
+                <span class="stat-label">Horas acumuladas</span>
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+            </div>
+            <div class="stat-value"><span th:text="${resumen.horas()}">2.160</span><small>horas</small></div>
+        </article>
+
+        <article class="card span-8">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                    Actividad reciente
+                </h2>
+                <a class="card-link" th:href="@{/practicas}">
+                    Ver todas
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+            </div>
+
+            <div th:if="${!resumen.recientes().isEmpty()}">
+                <a class="list-item" th:each="p : ${resumen.recientes()}"
+                   th:href="@{/practicas/{id}(id=${p.id})}">
+                    <div class="avatar avatar--sm" th:text="${@fmt.iniciales(p.estudiante.nombreCompleto)}">MR</div>
+                    <div class="list-body">
+                        <strong th:text="${esProfesor} ? ${p.estudiante.nombreCompleto} : ${p.empresa.nombre}">
+                            Martina Rojas</strong>
+                        <span th:text="${esProfesor}
+                                ? ${p.empresa.nombre} + ' · ' + ${p.profesorSupervisor.nombreCompleto}
+                                : ${p.profesorSupervisor.nombreCompleto}">
+                            TechNova · Ana Soto</span>
+                    </div>
+                    <div class="list-trailing">
+                        <span class="pill" th:classappend="'pill--' + ${p.estado.claseCss}"
+                              th:text="${p.estado.etiqueta}">En curso</span>
+                        <small th:text="${@fmt.fecha(p.fechaInicio)}">05 may 2026</small>
+                    </div>
+                </a>
+            </div>
+            <div class="empty" th:if="${resumen.recientes().isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg></div>
+                <strong>Sin movimientos todavía</strong>
+                <p>Las últimas prácticas registradas o actualizadas aparecerán en este espacio.</p>
+            </div>
+        </article>
+
+        <article class="card span-4">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                    Accesos rápidos
+                </h2>
+            </div>
+            <div class="summary-list">
+                <a class="list-item" th:href="@{/practicas/nueva}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+                    <div class="list-body">
+                        <strong>Registrar práctica</strong>
+                        <span>Agrega un nuevo período de práctica.</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+                <a class="list-item" th:href="@{/practicas}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+                    <div class="list-body">
+                        <strong>Consultar registros</strong>
+                        <span>Busca por estudiante, empresa o estado.</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+                <a class="list-item" th:if="${esProfesor}" th:href="@{/empresas}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-empresas"></use></svg></span>
+                    <div class="list-body">
+                        <strong>Administrar empresas</strong>
+                        <span th:text="${resumen.empresas()} + ' empresas activas'">5 empresas activas</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+                <a class="list-item" th:if="${esProfesor}" th:href="@{/auditoria}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg></span>
+                    <div class="list-body">
+                        <strong>Revisar auditoría</strong>
+                        <span>Bitácora detallada de cambios.</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+                <a class="list-item" th:unless="${esProfesor}" th:href="@{/practicas}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+                    <div class="list-body">
+                        <strong>Mis datos</strong>
+                        <span th:text="${usuarioActual.carrera}">Técnico en Informática</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+            </div>
+        </article>
+
+        <article class="card span-6">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    Próximos términos
+                </h2>
+            </div>
+            <div th:if="${!resumen.proximos().isEmpty()}">
+                <a class="list-item" th:each="p : ${resumen.proximos()}"
+                   th:href="@{/practicas/{id}(id=${p.id})}">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                    <div class="list-body">
+                        <strong th:text="${p.estudiante.nombreCompleto}">Martina Rojas</strong>
+                        <span th:text="${p.empresa.nombre} + ' · ' + ${@fmt.fechaCorta(p.fechaTermino)}">
+                            TechNova · 15/07/2026</span>
+                    </div>
+                    <div class="list-trailing">
+                        <strong style="font-size:15px" th:text="${p.diasRestantes}">45</strong>
+                        <small>días restantes</small>
+                    </div>
+                </a>
+            </div>
+            <div class="empty" th:if="${resumen.proximos().isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></div>
+                <strong>Sin términos próximos</strong>
+                <p>No hay prácticas activas con fecha de término futura.</p>
+            </div>
+        </article>
+
+        <article class="card span-6" th:if="${esProfesor}">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                    Últimos eventos
+                </h2>
+                <a class="card-link" th:href="@{/auditoria}">
+                    Bitácora
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+            </div>
+            <div th:if="${!ultimosEventos.isEmpty()}">
+                <div class="audit-event" th:each="evento : ${ultimosEventos}">
+                    <div class="audit-head">
+                        <span class="tag" th:classappend="'tag--' + ${evento.accion.claseCss}"
+                              th:text="${evento.accion.etiqueta}">Actualización</span>
+                        <span class="audit-user" th:text="${evento.usuario}">profesor@colegio.cl</span>
+                        <time th:text="${@fmt.fechaHora(evento.fecha)}">05 may 2026 · 14:30</time>
+                    </div>
+                    <p class="audit-summary" th:text="${evento.resumen}">Actualizó la práctica.</p>
+                </div>
+            </div>
+            <div class="empty" th:if="${ultimosEventos.isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg></div>
+                <strong>Bitácora sin eventos</strong>
+                <p>Revisa que MongoDB esté disponible y habilitado en la configuración.</p>
+            </div>
+        </article>
+
+        <article class="card span-6" th:unless="${esProfesor}">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                    Mis datos
+                </h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-estudiantes"></use></svg></span>
+                    <div>
+                        <small>Carrera</small>
+                        <strong th:text="${usuarioActual.carrera}">Técnico en Informática</strong>
+                        <span th:text="'Egreso ' + ${usuarioActual.anioEgreso} + ' · ' + ${usuarioActual.jornada}">
+                            Egreso 2025 · Diurna</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></span>
+                    <div>
+                        <small>Correo</small>
+                        <strong th:text="${usuarioActual.email}">estudiante@colegio.cl</strong>
+                        <span th:text="${usuarioActual.telefono}">+56 9 6111 1111</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="card span-6" th:if="${esProfesor}">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-empresas"></use></svg>
+                    Empresas aliadas
+                </h2>
+                <a class="card-link" th:href="@{/empresas}">
+                    Gestionar
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+            </div>
+            <div th:if="${!empresas.isEmpty()}">
+                <div class="list-item" th:each="empresa : ${empresas}">
+                    <span class="avatar avatar--sm" th:text="${@fmt.iniciales(empresa.nombre)}">TN</span>
+                    <div class="list-body">
+                        <strong th:text="${empresa.nombre}">TechNova SpA</strong>
+                        <span th:text="${empresa.rubro} + ' · ' + ${empresa.ciudad}">Tecnología · Santiago</span>
+                    </div>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+                </div>
+            </div>
+            <div class="empty" th:if="${empresas.isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-empresas"></use></svg></div>
+                <strong>Sin empresas activas</strong>
+                <p>Registra una empresa para asignar prácticas.</p>
+            </div>
+        </article>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ingresar')}"></head>
+<body class="login-body">
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+
+<main class="login-shell">
+    <section class="login-panel">
+        <a class="login-brand" th:href="@{/}">
+            <span class="brand-mark">
+                <svg class="icon" aria-hidden="true"><use href="#i-estudiantes"></use></svg>
+            </span>
+            <span class="brand-text">
+                <strong>Prácticas</strong>
+                <small>Colegio Técnico Profesional</small>
+            </span>
+        </a>
+
+        <div class="login-hero">
+            <span class="eyebrow">Vinculación con el medio</span>
+            <h1>El registro de prácticas, ordenado y bajo control.</h1>
+            <p>Estudiantes y profesores trabajan sobre la misma información: prácticas,
+                empresas, supervisores y un historial completo de cada cambio.</p>
+
+            <div class="login-features">
+                <div class="login-feature">
+                    <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                    <div>
+                        <strong>Gestión por roles</strong>
+                        <span>Los estudiantes registran y consultan; los profesores supervisan y administran.</span>
+                    </div>
+                </div>
+                <div class="login-feature">
+                    <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                    <div>
+                        <strong>Auditoría de cada cambio</strong>
+                        <span>Historial relacional con Envers y bitácora de eventos en MongoDB.</span>
+                    </div>
+                </div>
+                <div class="login-feature">
+                    <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+                    <div>
+                        <strong>Seguimiento visual</strong>
+                        <span>Panel con avance, estados, horas y próximos términos de práctica.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-foot">Sistema de Prácticas · Desarrollo de Software Web II · 2026</div>
+    </section>
+
+    <section class="login-main">
+        <div class="login-card">
+            <span class="eyebrow">Acceso al sistema</span>
+            <h2>Bienvenido de vuelta</h2>
+            <p>Ingresa con tu correo institucional para continuar.</p>
+
+            <div class="login-error" th:if="${param.error}" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                <span>Correo o contraseña incorrectos. Verifica tus datos e inténtalo otra vez.</span>
+            </div>
+            <div class="alert alert--ok mt-16" th:if="${param.logout}" role="status">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                <span>Tu sesión se cerró correctamente.</span>
+            </div>
+
+            <form class="login-form" th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">Correo institucional</label>
+                    <input id="username" name="username" type="email" autocomplete="username"
+                           placeholder="nombre@colegio.cl" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password"
+                           placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn--primary login-submit">
+                    Ingresar al sistema
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </button>
+            </form>
+
+            <div class="demo-box">
+                <h3>Accesos de demostración</h3>
+                <div class="demo-list">
+                    <button type="button" class="demo-item" data-demo-email="profesor@colegio.cl"
+                            data-demo-password="Profe1234">
+                        <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+                        <span><strong>Profesor</strong> · profesor@colegio.cl</span>
+                        <code>Profe1234</code>
+                    </button>
+                    <button type="button" class="demo-item" data-demo-email="estudiante@colegio.cl"
+                            data-demo-password="Estudiante1234">
+                        <svg class="icon" aria-hidden="true"><use href="#i-estudiantes"></use></svg>
+                        <span><strong>Estudiante</strong> · estudiante@colegio.cl</span>
+                        <code>Estudiante1234</code>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

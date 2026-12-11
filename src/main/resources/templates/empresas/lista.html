@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Empresas')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('empresas')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('empresas')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow">Vinculación con el medio</span>
+            <h1>Empresas</h1>
+            <p class="page-sub">Administra las empresas donde los estudiantes realizan sus prácticas
+                profesionales.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--primary" th:href="@{/empresas/nueva}">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Nueva empresa
+            </a>
+        </div>
+    </header>
+
+    <section class="bento">
+        <article class="card company-card span-6" th:each="empresa : ${empresas}">
+            <div class="company-top">
+                <div class="avatar" th:text="${@fmt.iniciales(empresa.nombre)}">TN</div>
+                <div class="company-name">
+                    <strong th:text="${empresa.nombre}">TechNova SpA</strong>
+                    <span th:text="${empresa.rubro != null} ? ${empresa.rubro} : 'Sin rubro'">Tecnología</span>
+                </div>
+                <span class="pill" th:classappend="${empresa.activa} ? 'pill--en-curso' : 'pill--cancelada'"
+                      th:text="${empresa.activa} ? 'Activa' : 'Inactiva'">Activa</span>
+            </div>
+
+            <div class="company-data">
+                <div>
+                    <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                    <span th:text="${empresa.direccion} + (${empresa.ciudad != null} ? ', ' + ${empresa.ciudad} : '')">
+                        Av. Providencia 1234, Santiago</span>
+                </div>
+                <div th:if="${empresa.telefono != null}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                    <span th:text="${empresa.telefono}">+56 2 2345 6789</span>
+                </div>
+                <div th:if="${empresa.email != null}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+                    <span th:text="${empresa.email}">contacto@technova.cl</span>
+                </div>
+                <div th:if="${empresa.rut != null}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    <span th:text="'RUT ' + ${empresa.rut}">RUT 76.111.222-3</span>
+                </div>
+            </div>
+
+            <div class="company-foot">
+                <small>
+                    <svg class="icon icon--sm" aria-hidden="true" style="display:inline;vertical-align:-3px">
+                        <use href="#i-practicas"></use></svg>
+                    <span th:text="${conteos.get(empresa.id) + (conteos.get(empresa.id) == 1 ? ' práctica asociada' : ' prácticas asociadas')}">3 prácticas asociadas</span>
+                </small>
+                <div class="cell-actions">
+                    <a class="icon-btn" th:href="@{/empresas/{id}/editar(id=${empresa.id})}"
+                       th:aria-label="'Editar ' + ${empresa.nombre}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                    </a>
+                    <form th:action="@{/empresas/{id}/eliminar(id=${empresa.id})}" method="post"
+                          th:if="${conteos.get(empresa.id) == 0}"
+                          th:attr="data-confirm='¿Eliminar la empresa ' + ${empresa.nombre} + '?'">
+                        <button type="submit" class="icon-btn" aria-label="Eliminar empresa">
+                            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+
+        <article class="card span-12" th:if="${empresas.isEmpty()}">
+            <div class="empty">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-empresas"></use></svg></div>
+                <strong>Aún no hay empresas registradas</strong>
+                <p>Registra la primera empresa para poder asignar prácticas profesionales.</p>
+                <a class="btn btn--primary btn--sm mt-8" th:href="@{/empresas/nueva}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                    Nueva empresa
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

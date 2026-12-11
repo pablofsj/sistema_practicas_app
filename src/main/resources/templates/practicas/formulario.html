@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editando} ? 'Editar práctica' : 'Nueva práctica')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('practicas')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('practicas')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow" th:text="${editando} ? 'Actualizar registro' : 'Nuevo registro'">Práctica</span>
+            <h1 th:text="${editando} ? 'Editar práctica' : 'Registrar práctica'">Registrar práctica</h1>
+            <p class="page-sub" th:text="${editando}
+                    ? 'Modifica los datos del período de práctica. Cada cambio quedará auditado.'
+                    : 'Completa los datos del estudiante, la empresa y el período de práctica.'">
+                Formulario de práctica.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--ghost" th:href="${editando} ? @{/practicas/{id}(id=${practicaId})} : @{/practicas}">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" style="transform:rotate(180deg)"></use></svg>
+                Volver
+            </a>
+        </div>
+    </header>
+
+    <div class="form-layout">
+        <article class="card">
+            <form th:action="${editando} ? @{/practicas/{id}(id=${practicaId})} : @{/practicas}"
+                  th:object="${form}" method="post" data-form-fechas novalidate>
+
+                <div class="global-errors" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error de validación</div>
+                </div>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                        <h2>Participantes</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field field--full" th:if="${esProfesor}">
+                            <label for="estudianteId">Estudiante <span class="req">*</span></label>
+                            <select id="estudianteId" th:field="*{estudianteId}">
+                                <option value="">Selecciona un estudiante</option>
+                                <option th:each="e : ${estudiantes}" th:value="${e.id}"
+                                        th:text="${e.nombreCompleto} + ' · ' + ${e.carrera}">
+                                    Martina Rojas · Técnico en Informática</option>
+                            </select>
+                            <p class="field-error" th:if="${#fields.hasErrors('estudianteId')}"
+                               th:errors="*{estudianteId}">Selecciona un estudiante</p>
+                        </div>
+
+                        <div class="field field--full" th:unless="${esProfesor}">
+                            <label>Estudiante</label>
+                            <div class="readonly-person">
+                                <div class="avatar" th:text="${@fmt.iniciales(estudianteActual.nombreCompleto)}">MR</div>
+                                <div>
+                                    <strong th:text="${estudianteActual.nombreCompleto}">Martina Rojas Díaz</strong>
+                                    <span th:text="${estudianteActual.carrera} + ' · ' + ${estudianteActual.email}">
+                                        Técnico en Informática · estudiante@colegio.cl</span>
+                                </div>
+                            </div>
+                            <p class="field-hint">La práctica se registra siempre a tu nombre.</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="empresaId">Empresa <span class="req">*</span></label>
+                            <select id="empresaId" th:field="*{empresaId}">
+                                <option value="">Selecciona una empresa</option>
+                                <option th:each="e : ${empresas}" th:value="${e.id}" th:text="${e.nombre}">
+                                    TechNova SpA</option>
+                            </select>
+                            <p class="field-error" th:if="${#fields.hasErrors('empresaId')}"
+                               th:errors="*{empresaId}">Selecciona una empresa</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="profesorId">Profesor supervisor <span class="req">*</span></label>
+                            <select id="profesorId" th:field="*{profesorId}">
+                                <option value="">Selecciona un profesor</option>
+                                <option th:each="p : ${profesores}" th:value="${p.id}"
+                                        th:text="${p.nombreCompleto} + ' · ' + ${p.departamento}">
+                                    Ana Soto · Informática</option>
+                            </select>
+                            <p class="field-error" th:if="${#fields.hasErrors('profesorId')}"
+                               th:errors="*{profesorId}">Selecciona un profesor</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                        <h2>Período y estado</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="fechaInicio">Fecha de inicio <span class="req">*</span></label>
+                            <input id="fechaInicio" type="date" th:field="*{fechaInicio}">
+                            <p class="field-error" th:if="${#fields.hasErrors('fechaInicio')}"
+                               th:errors="*{fechaInicio}">Selecciona la fecha</p>
+                        </div>
+                        <div class="field">
+                            <label for="fechaTermino">Fecha de término <span class="req">*</span></label>
+                            <input id="fechaTermino" type="date" th:field="*{fechaTermino}">
+                            <p class="field-error" th:if="${#fields.hasErrors('fechaTermino')}"
+                               th:errors="*{fechaTermino}">Selecciona la fecha</p>
+                        </div>
+                        <div class="field">
+                            <label for="horasTotales">Horas totales <span class="req">*</span></label>
+                            <input id="horasTotales" type="number" min="1" max="2000"
+                                   th:field="*{horasTotales}" placeholder="240">
+                            <p class="field-error" th:if="${#fields.hasErrors('horasTotales')}"
+                               th:errors="*{horasTotales}">Indica las horas</p>
+                        </div>
+                        <div class="field">
+                            <label for="estado">Estado <span class="req">*</span></label>
+                            <select id="estado" th:field="*{estado}">
+                                <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}">
+                                    En curso</option>
+                            </select>
+                            <p class="field-error" th:if="${#fields.hasErrors('estado')}"
+                               th:errors="*{estado}">Selecciona el estado</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+                        <h2>Jefe directo en la empresa</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="jefeNombre">Nombre <span class="req">*</span></label>
+                            <input id="jefeNombre" type="text" th:field="*{jefeNombre}"
+                                   placeholder="Valentina Paredes" maxlength="120">
+                            <p class="field-error" th:if="${#fields.hasErrors('jefeNombre')}"
+                               th:errors="*{jefeNombre}">Ingresa el nombre</p>
+                        </div>
+                        <div class="field">
+                            <label for="jefeCargo">Cargo <span class="req">*</span></label>
+                            <input id="jefeCargo" type="text" th:field="*{jefeCargo}"
+                                   placeholder="Líder de Desarrollo" maxlength="80">
+                            <p class="field-error" th:if="${#fields.hasErrors('jefeCargo')}"
+                               th:errors="*{jefeCargo}">Ingresa el cargo</p>
+                        </div>
+                        <div class="field">
+                            <label for="jefeEmail">Correo <span class="req">*</span></label>
+                            <input id="jefeEmail" type="email" th:field="*{jefeEmail}"
+                                   placeholder="contacto@empresa.cl" maxlength="120">
+                            <p class="field-error" th:if="${#fields.hasErrors('jefeEmail')}"
+                               th:errors="*{jefeEmail}">Ingresa el correo</p>
+                        </div>
+                        <div class="field">
+                            <label for="jefeTelefono">Teléfono <span class="req">*</span></label>
+                            <input id="jefeTelefono" type="tel" th:field="*{jefeTelefono}"
+                                   placeholder="+56 9 7111 1111" maxlength="30">
+                            <p class="field-error" th:if="${#fields.hasErrors('jefeTelefono')}"
+                               th:errors="*{jefeTelefono}">Ingresa el teléfono</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                        <h2>Actividades y observaciones</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field field--full">
+                            <label for="descripcionActividades">Descripción de las actividades <span class="req">*</span></label>
+                            <textarea id="descripcionActividades" th:field="*{descripcionActividades}"
+                                      maxlength="2000" placeholder="Describe las tareas y responsabilidades del estudiante..."></textarea>
+                            <div class="flex-between">
+                                <p class="field-error" th:if="${#fields.hasErrors('descripcionActividades')}"
+                                   th:errors="*{descripcionActividades}">Describe las actividades</p>
+                                <p class="field-hint">Máximo 2000 caracteres.</p>
+                            </div>
+                        </div>
+                        <div class="field field--full">
+                            <label for="observaciones">Observaciones</label>
+                            <textarea id="observaciones" th:field="*{observaciones}" maxlength="1000"
+                                      placeholder="Notas de seguimiento, acuerdos o evaluación (opcional)"></textarea>
+                            <p class="field-hint">Máximo 1000 caracteres.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <span th:text="${editando} ? 'Guardar cambios' : 'Registrar práctica'">Guardar</span>
+                    </button>
+                    <a class="btn btn--ghost" th:href="${editando} ? @{/practicas/{id}(id=${practicaId})} : @{/practicas}">
+                        Cancelar
+                    </a>
+                    <span class="spacer"></span>
+                    <span class="muted" style="font-size:11.5px">Los campos con <span style="color:var(--coral)">*</span> son obligatorios.</span>
+                </div>
+            </form>
+        </article>
+
+        <aside class="summary-card">
+            <div class="card card--soft">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                        Permisos y trazabilidad
+                    </h2>
+                </div>
+                <div class="summary-list">
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                        <div>
+                            <strong th:text="${esProfesor} ? 'Perfil profesor' : 'Perfil estudiante'">Perfil</strong>
+                            <span th:text="${esProfesor}
+                                    ? 'Puedes registrar prácticas para cualquier estudiante y administrar todos los registros.'
+                                    : 'Puedes registrar y administrar únicamente tus propias prácticas.'">
+                                Permisos del perfil.</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                        <div>
+                            <strong>Auditoría automática</strong>
+                            <span>Cada creación o modificación se guarda con usuario, fecha e IP en la bitácora.</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <div>
+                            <strong>Validación</strong>
+                            <span>Las fechas, horas, correos y campos obligatorios se validan en el servidor.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="note mt-16">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    <span>La fecha de término debe ser igual o posterior a la fecha de inicio.</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

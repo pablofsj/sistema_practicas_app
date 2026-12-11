@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="error-body">
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+
+<main class="error-card">
+    <span class="error-code">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+        <span th:text="${status != null} ? ${status} + ' · Error' : 'Error inesperado'">500 · Error</span>
+    </span>
+    <h1>Algo no salió como esperábamos</h1>
+    <p>La operación no pudo completarse. Intenta nuevamente o vuelve al panel principal.</p>
+    <a class="btn btn--primary" th:href="@{/}">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel"></use></svg>
+        Volver al panel
+    </a>
+</main>
+
+</body>
+</html>

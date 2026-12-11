@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Operación no permitida')}"></head>
+<body class="error-body">
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+
+<main class="error-card">
+    <span class="error-code">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"></use></svg>
+        400 · Operación no permitida
+    </span>
+    <h1>No pudimos completar la operación</h1>
+    <p th:text="${mensaje}">Revisa los datos e inténtalo nuevamente.</p>
+    <a class="btn btn--primary" th:href="@{/}">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel"></use></svg>
+        Volver al panel
+    </a>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body class="error-body">
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+
+<main class="error-card">
+    <span class="error-code">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg>
+        403 · Acceso denegado
+    </span>
+    <h1>Esta sección es solo para profesores</h1>
+    <p>Tu perfil no tiene permisos para administrar empresas o revisar la auditoría del sistema.
+        Si necesitas acceso, contacta a la coordinación académica.</p>
+    <a class="btn btn--primary" th:href="@{/}">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel"></use></svg>
+        Volver al panel
+    </a>
+</main>
+
+</body>
+</html>

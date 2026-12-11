@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editando} ? 'Editar empresa' : 'Nueva empresa')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('empresas')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('empresas')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow" th:text="${editando} ? 'Actualizar empresa' : 'Nueva empresa'">Empresa</span>
+            <h1 th:text="${editando} ? 'Editar empresa' : 'Registrar empresa'">Registrar empresa</h1>
+            <p class="page-sub">Estos datos se usan para identificar a la empresa en cada práctica y en los
+                contactos del jefe directo.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--ghost" th:href="@{/empresas}">
+                <svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-arrow"></use></svg>
+                Volver
+            </a>
+        </div>
+    </header>
+
+    <div class="form-layout">
+        <article class="card">
+            <form th:action="${editando} ? @{/empresas/{id}(id=${empresaId})} : @{/empresas}"
+                  th:object="${form}" method="post" novalidate>
+
+                <div class="global-errors" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error de validación</div>
+                </div>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-empresas"></use></svg>
+                        <h2>Identificación</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field field--full">
+                            <label for="nombre">Nombre de la empresa <span class="req">*</span></label>
+                            <input id="nombre" type="text" th:field="*{nombre}" maxlength="140"
+                                   placeholder="TechNova SpA">
+                            <p class="field-error" th:if="${#fields.hasErrors('nombre')}"
+                               th:errors="*{nombre}">Ingresa el nombre</p>
+                        </div>
+                        <div class="field">
+                            <label for="rut">RUT</label>
+                            <input id="rut" type="text" th:field="*{rut}" maxlength="15"
+                                   placeholder="76.111.222-3">
+                        </div>
+                        <div class="field">
+                            <label for="rubro">Rubro</label>
+                            <input id="rubro" type="text" th:field="*{rubro}" maxlength="80"
+                                   placeholder="Tecnología">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                        <h2>Ubicación y contacto</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field field--full">
+                            <label for="direccion">Dirección <span class="req">*</span></label>
+                            <input id="direccion" type="text" th:field="*{direccion}" maxlength="180"
+                                   placeholder="Av. Providencia 1234, Of. 502">
+                            <p class="field-error" th:if="${#fields.hasErrors('direccion')}"
+                               th:errors="*{direccion}">Ingresa la dirección</p>
+                        </div>
+                        <div class="field">
+                            <label for="ciudad">Ciudad</label>
+                            <input id="ciudad" type="text" th:field="*{ciudad}" maxlength="80"
+                                   placeholder="Santiago">
+                        </div>
+                        <div class="field">
+                            <label for="telefono">Teléfono</label>
+                            <input id="telefono" type="tel" th:field="*{telefono}" maxlength="30"
+                                   placeholder="+56 2 2345 6789">
+                        </div>
+                        <div class="field field--full">
+                            <label for="email">Correo de contacto</label>
+                            <input id="email" type="email" th:field="*{email}" maxlength="120"
+                                   placeholder="contacto@empresa.cl">
+                            <p class="field-error" th:if="${#fields.hasErrors('email')}"
+                               th:errors="*{email}">Correo inválido</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <h2>Estado</h2>
+                    </div>
+                    <div class="field field--check">
+                        <input id="activa" type="checkbox" th:field="*{activa}">
+                        <label for="activa">Empresa activa para nuevas prácticas</label>
+                    </div>
+                    <p class="field-hint">Una empresa inactiva se conserva en el historial, pero no se ofrece al
+                        registrar nuevas prácticas.</p>
+                </section>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <span th:text="${editando} ? 'Guardar cambios' : 'Registrar empresa'">Guardar</span>
+                    </button>
+                    <a class="btn btn--ghost" th:href="@{/empresas}">Cancelar</a>
+                    <span class="spacer"></span>
+                    <span class="muted" style="font-size:11.5px">Los campos con <span style="color:var(--coral)">*</span> son obligatorios.</span>
+                </div>
+            </form>
+        </article>
+
+        <aside class="summary-card">
+            <div class="card card--soft">
+                <div class="card-head">
+                    <h2 class="card-title">
+                        <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                        Consideraciones
+                    </h2>
+                </div>
+                <div class="summary-list">
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        <div>
+                            <strong>Nombres y RUT únicos</strong>
+                            <span>El sistema evita registrar dos empresas con el mismo nombre o RUT.</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                        <div>
+                            <strong>Empresas con historial</strong>
+                            <span>Si una empresa ya tiene prácticas asociadas, no se puede eliminar; puedes
+                                marcarla como inactiva.</span>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                        <div>
+                            <strong>Auditoría</strong>
+                            <span>Cada creación o cambio de empresa genera un evento en MongoDB.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

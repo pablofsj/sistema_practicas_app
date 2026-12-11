@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prácticas')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('practicas')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('practicas')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow" th:text="${esProfesor} ? 'Seguimiento y supervisión' : 'Mi historial'">Registros</span>
+            <h1 th:text="${esProfesor} ? 'Todas las prácticas' : 'Mis prácticas'">Prácticas</h1>
+            <p class="page-sub" th:text="${esProfesor}
+                    ? 'Consulta, actualiza o elimina los registros de práctica de todos los estudiantes.'
+                    : 'Consulta, actualiza o elimina los registros de tu práctica profesional.'">
+                Registros del sistema</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--primary" th:href="@{/practicas/nueva}">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Nueva práctica
+            </a>
+        </div>
+    </header>
+
+    <section class="bento">
+        <article class="card span-12">
+            <form class="filters" th:action="@{/practicas}" method="get" role="search">
+                <div class="search-box">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                    <label class="sr-only" for="q">Buscar prácticas</label>
+                    <input id="q" type="search" name="q" th:value="${q}"
+                           placeholder="Buscar por estudiante, empresa o profesor supervisor">
+                </div>
+                <label class="sr-only" for="estado">Estado</label>
+                <select id="estado" class="select" name="estado" data-auto-submit>
+                    <option value="">Todos los estados</option>
+                    <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"
+                            th:selected="${estadoSeleccionado == e}">En curso</option>
+                </select>
+                <button type="submit" class="btn btn--ghost">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                    Filtrar
+                </button>
+                <a class="btn btn--ghost" th:href="@{/practicas}" th:if="${q != null or estadoSeleccionado != null}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                    Limpiar
+                </a>
+            </form>
+        </article>
+
+        <article class="card span-12">
+            <div class="card-head">
+                <h2 class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-practicas"></use></svg>
+                    <span th:text="${practicas.size()} + ' registros'">8 registros</span>
+                </h2>
+                <span class="muted" th:text="${q != null and !q.isBlank() or estadoSeleccionado != null}
+                        ? 'Resultados filtrados' : 'Todos los registros'">Todos los registros</span>
+            </div>
+
+            <div class="table-wrap" th:if="${!practicas.isEmpty()}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="${esProfesor} ? 'Estudiante' : 'Empresa'">Estudiante</th>
+                        <th th:text="${esProfesor} ? 'Empresa y supervisor' : 'Supervisor'">Empresa</th>
+                        <th>Período</th>
+                        <th>Estado</th>
+                        <th>Horas</th>
+                        <th class="text-right">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${practicas}">
+                        <td>
+                            <a class="cell-main" th:href="@{/practicas/{id}(id=${p.id})}">
+                                <div class="avatar avatar--sm"
+                                     th:text="${@fmt.iniciales(esProfesor ? p.estudiante.nombreCompleto : p.empresa.nombre)}">MR</div>
+                                <div class="cell-title">
+                                    <strong th:text="${esProfesor} ? ${p.estudiante.nombreCompleto} : ${p.empresa.nombre}">
+                                        Martina Rojas</strong>
+                                    <span th:text="${esProfesor} ? ${p.estudiante.carrera} : ${p.empresa.rubro}">
+                                        Técnico en Informática</span>
+                                </div>
+                            </a>
+                        </td>
+                        <td>
+                            <div class="cell-title">
+                                <strong th:text="${esProfesor} ? ${p.empresa.nombre} : ${p.profesorSupervisor.nombreCompleto}">
+                                    TechNova</strong>
+                                <span th:text="${esProfesor} ? ${p.profesorSupervisor.nombreCompleto} : 'Profesor supervisor'">
+                                    Ana Soto</span>
+                            </div>
+                        </td>
+                        <td class="nowrap">
+                            <div class="cell-title">
+                                <strong th:text="${@fmt.fechaCorta(p.fechaInicio)}">05/05/2026</strong>
+                                <span th:text="'al ' + ${@fmt.fechaCorta(p.fechaTermino)}">al 05/07/2026</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="pill" th:classappend="'pill--' + ${p.estado.claseCss}"
+                                  th:text="${p.estado.etiqueta}">En curso</span>
+                        </td>
+                        <td class="nowrap">
+                            <strong th:text="${p.horasTotales}">240</strong><span class="muted"> h</span>
+                        </td>
+                        <td>
+                            <div class="cell-actions">
+                                <a class="icon-btn" th:href="@{/practicas/{id}(id=${p.id})}"
+                                   th:aria-label="'Ver práctica de ' + ${p.estudiante.nombreCompleto}">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                                </a>
+                                <a class="icon-btn" th:href="@{/practicas/{id}/editar(id=${p.id})}"
+                                   th:aria-label="'Editar práctica de ' + ${p.estudiante.nombreCompleto}">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                                </a>
+                                <form th:action="@{/practicas/{id}/eliminar(id=${p.id})}" method="post"
+                                      th:attr="data-confirm='¿Eliminar la práctica de ' + ${p.estudiante.nombreCompleto} + '? Esta acción quedará registrada en la auditoría.'">
+                                    <button type="submit" class="icon-btn" aria-label="Eliminar práctica">
+                                        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${practicas.isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></div>
+                <strong>No encontramos prácticas</strong>
+                <p th:text="${q != null or estadoSeleccionado != null}
+                        ? 'Prueba con otro texto o cambia el filtro de estado.'
+                        : 'Registra la primera práctica para comenzar el seguimiento.'">
+                    Sin resultados.</p>
+                <a class="btn btn--primary btn--sm mt-8" th:href="@{/practicas/nueva}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                    Registrar práctica
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

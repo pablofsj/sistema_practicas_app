@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auditoría')}"></head>
+<body>
+
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<aside th:replace="~{fragments/layout :: sidebar('auditoria')}"></aside>
+<div th:replace="~{fragments/layout :: mobilebar('auditoria')}"></div>
+
+<main class="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <header class="page-head">
+        <div>
+            <span class="eyebrow">Trazabilidad del sistema</span>
+            <h1>Auditoría</h1>
+            <p class="page-sub">Bitácora detallada de cada creación, actualización y eliminación registrada
+                en MongoDB. Las revisiones relacionales de Envers se ven en el detalle de cada práctica.</p>
+        </div>
+        <div class="page-actions">
+            <span class="pill" th:classappend="${mongoHabilitado} ? 'pill--en-curso' : 'pill--cancelada'"
+                  th:text="${mongoHabilitado} ? 'MongoDB habilitado' : 'MongoDB deshabilitado'">
+                MongoDB habilitado</span>
+        </div>
+    </header>
+
+    <section class="bento">
+        <article class="card span-12">
+            <div class="flex-between">
+                <div class="card-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg>
+                    <span th:text="${eventos.totalElements} + ' eventos registrados'">24 eventos registrados</span>
+                </div>
+                <span class="muted"
+                      th:text="${eventos.totalPages > 0} ? 'Página ' + (${eventos.number} + 1) + ' de ' + ${eventos.totalPages} : 'Sin eventos'">
+                    Página 1 de 2</span>
+            </div>
+
+            <div class="note mt-16" th:if="${!mongoHabilitado}">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                <span>La bitácora está deshabilitada por configuración. Activa <code>app.auditoria.mongodb.habilitada=true</code>
+                    y revisa la URI de MongoDB.</span>
+            </div>
+
+            <div style="margin-top:18px" th:if="${!eventos.content.isEmpty()}">
+                <div class="audit-event" th:each="evento : ${eventos.content}">
+                    <div class="audit-head">
+                        <span class="tag" th:classappend="'tag--' + ${evento.accion.claseCss}"
+                              th:text="${evento.accion.etiqueta}">Actualización</span>
+                        <span class="audit-user" th:text="${evento.usuario}">profesor@colegio.cl</span>
+                        <span class="muted" th:text="${evento.rol}">Profesor</span>
+                        <span class="muted">·</span>
+                        <span class="muted" th:text="${evento.entidad} + ' #' + ${evento.entidadId}">
+                            Practica #4</span>
+                        <time th:text="${@fmt.fechaHora(evento.fecha)}">05 may 2026 · 14:30</time>
+                    </div>
+                    <p class="audit-summary" th:text="${evento.resumen}">Actualizó la práctica.</p>
+                    <dl class="changes" th:if="${!evento.cambios.isEmpty()}">
+                        <div class="change-row" th:each="cambio : ${evento.cambios}">
+                            <dt th:text="${cambio.campo}">Estado</dt>
+                            <dd>
+                                <span class="from" th:text="${cambio.antes}">Registrada</span>
+                                <span class="arrow">→</span>
+                                <span class="to" th:text="${cambio.despues}">En curso</span>
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="mt-8">
+                        <a class="card-link" th:if="${evento.entidad == 'Practica' and evento.accion != T(com.colegio.practicas.model.AccionAuditoria).ELIMINAR}"
+                           th:href="@{/practicas/{id}(id=${evento.entidadId})}">
+                            Ver práctica
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty" th:if="${eventos.content.isEmpty()}">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-auditoria"></use></svg></div>
+                <strong>Sin eventos de auditoría</strong>
+                <p>Las operaciones sobre prácticas y empresas aparecerán aquí cuando MongoDB esté disponible.</p>
+            </div>
+
+            <div class="pagination" th:if="${eventos.totalPages > 1}">
+                <span>Mostrando 15 eventos por página</span>
+                <div class="pages">
+                    <a class="page-btn" th:href="@{/auditoria(pagina=${eventos.number - 1})}"
+                       th:aria-disabled="${eventos.first}">Anterior</a>
+                    <span class="page-btn is-current" th:text="${eventos.number + 1}">1</span>
+                    <a class="page-btn" th:href="@{/auditoria(pagina=${eventos.number + 1})}"
+                       th:aria-disabled="${eventos.last}">Siguiente</a>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
