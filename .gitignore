@@ -1,0 +1,17 @@
+# Build
+target/
+
+# Contexto local para agentes (no se publica)
+AGENTS.md
+
+# Variables de entorno y datos locales
+.env
+data/
+*.log
+
+# IDE / sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
