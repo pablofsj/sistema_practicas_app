@@ -5,6 +5,8 @@ enseñanza media. Estudiantes y profesores trabajan sobre la misma información 
 los estudiantes administran sus propias prácticas y los profesores supervisan, crean, actualizan y
 eliminan registros de cualquier estudiante, además de gestionar empresas y revisar la auditoría.
 
+**Autor:** Pablo Figueroa, IPSS
+
 La interfaz sigue un estilo **Bento Grid corporativo-educacional**, con tarjetas de distintos tamaños,
 paleta azul/verde, navegación lateral y diseño responsive.
 
