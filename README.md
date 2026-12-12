@@ -450,11 +450,7 @@ mongosh
 
 ```javascript
 use admin
-db.createUser({
-  user: "practicas",
-  pwd: "practicas",
-  roles: [{ role: "readWrite", db: "practicas" }]
-})
+db.createUser({ user: "practicas", pwd: "practicas", roles: [{ role: "readWrite", db: "practicas" }] })
 ```
 
 Luego iniciar MongoDB con autenticación:
