@@ -27,8 +27,6 @@ paleta azul/verde, navegación lateral y diseño responsive.
 13. [Pruebas automatizadas](#pruebas-automatizadas)
 14. [Estructura de directorios](#estructura-de-directorios)
 15. [Capturas de pantalla](#capturas-de-pantalla)
-16. [Cumplimiento de la rúbrica](#cumplimiento-de-la-rúbrica)
-17. [Notas para producción](#notas-para-producción)
 
 ---
 
@@ -109,9 +107,7 @@ Navegador → Spring Security → Controller → Service (@Transactional) → Re
 
 **Justificación breve:** separar controlador, servicio y repositorio permite que las reglas de
 negocio y los permisos se prueben sin navegador, evita duplicar validaciones en las plantillas y
-facilita cambiar la interfaz sin tocar el dominio. Las operaciones de escritura están delimitadas con
-`@Transactional`; las lecturas usan `@Transactional(readOnly = true)`. Los formularios usan DTO para
-no exponer entidades directamente y las vistas siguen el patrón Post/Redirect/Get.
+facilita cambiar la interfaz sin tocar el dominio.
 
 ---
 
@@ -651,34 +647,3 @@ Vista acotada a las prácticas del estudiante autenticado, con su avance, horas 
 El estudiante solo ve sus propios registros y puede consultarlos, editarlos o eliminarlos.
 
 ![Mis prácticas](docs/screenshots/09-mis-practicas.png)
-
----
-
-## Cumplimiento de la rúbrica
-
-Nivel de desempeño buscado: **Sobresaliente** en todos los indicadores.
-
-| Indicador | Puntaje | Cómo se cumple |
-| --- | --- | --- |
-| CRUD perfil estudiantes | 15 | El estudiante crea, lee, actualiza y elimina sus propias prácticas. El listado se filtra por `estudiante_id` y el servicio rechaza el acceso a registros ajenos. |
-| CRUD perfil profesores | 15 | El profesor crea prácticas para cualquier estudiante y lee, actualiza y elimina todos los registros. Además administra empresas. |
-| Estructura y organización del código + transacciones Spring | 15 | Arquitectura en capas, DTO, servicios con `@Transactional` y `readOnly`, repositorios, manejo global de errores, comentarios Javadoc y pruebas. |
-| Análisis de SGBD | 12 | Comparativa de 8 sistemas con criterios de licencia, ACID, integración, JSON, fortalezas y limitaciones; elección justificada de PostgreSQL + MongoDB. |
-| Conexión a bases relacionales y no relacionales con archivos de propiedades | 12 | PostgreSQL con HikariCP y MongoDB con autenticación, pool, timeouts e índices, configurables por `application.properties` y variables de entorno. |
-| Modelo de datos eficiente con entidades, relaciones y herencia | 13 | Herencia JOINED `Persona → Estudiante/Profesor`, relaciones `@ManyToOne`, objeto embebido `JefeDirecto`, índices, `LAZY` + `@EntityGraph` y auditoría JPA. |
-| Validaciones y auditoría | 12 | Bean Validation, reglas de negocio, restricciones de BD, JPA Auditing, Hibernate Envers y bitácora Mongo con cambios detallados y escritura después del commit. |
-| Calidad del informe y documentación | 6 | README completo con stack, patrón, SGBD, modelo, configuración, rutas, ejecución, pruebas, estructura, capturas y este mapeo; código con Javadoc y comentarios de decisiones. |
-
----
-
-## Notas para producción
-
-- `spring.jpa.hibernate.ddl-auto=update` se usa para simplificar la entrega académica. En producción
-  conviene migrar a **Flyway** o **Liquibase** y desactivar la actualización automática del esquema.
-- Los datos demo se cargan solo si la tabla `persona` está vacía. En producción se debe desactivar
-  `DataInitializer`.
-- Cambiar las contraseñas de demostración, usar HTTPS, `sslmode=require` en PostgreSQL y TLS en
-  MongoDB, y gestionar secretos con un vault o variables seguras.
-- Añadir un `TTL index` en `eventos_auditoria` si se quiere retener la bitácora por un tiempo
-  limitado, y backups programados para PostgreSQL y MongoDB.
-- Para más detalles de mantenimiento, revisar `AGENTS.md` (contexto local para agentes).
